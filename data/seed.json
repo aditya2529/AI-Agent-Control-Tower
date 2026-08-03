@@ -1,0 +1,117 @@
+{
+  "agents": [
+    {
+      "id": "agt_scrum_team",
+      "name": "Scrum Team Agent",
+      "purpose": "Runs sprint ceremonies: grooms the backlog, drafts stories, updates ticket state and posts standup summaries.",
+      "owner": { "name": "Aditya", "team": "Delivery" },
+      "tools": ["jira.read", "jira.write", "confluence.read"],
+      "riskLevel": "medium",
+      "status": "active",
+      "registeredAt": "2026-06-14T09:12:00.000Z",
+      "lastSeenAt": null
+    },
+    {
+      "id": "agt_apa",
+      "name": "APA — Automated Process Agent",
+      "purpose": "Executes back-office process steps in the ERP, including payment initiation and counterparty notifications.",
+      "owner": { "name": "R. Menon", "team": "Operations" },
+      "tools": ["erp.read", "payment.initiate", "email.send"],
+      "riskLevel": "high",
+      "status": "active",
+      "registeredAt": "2026-05-02T11:40:00.000Z",
+      "lastSeenAt": null
+    },
+    {
+      "id": "agt_legacy_mod",
+      "name": "Legacy Modernizer",
+      "purpose": "Reads legacy source, proposes refactors, opens pull requests and triggers CI on modernised modules.",
+      "owner": { "name": "S. Iyer", "team": "Platform" },
+      "tools": ["repo.read", "repo.write", "ci.trigger"],
+      "riskLevel": "medium",
+      "status": "active",
+      "registeredAt": "2026-06-28T15:05:00.000Z",
+      "lastSeenAt": null
+    }
+  ],
+  "policies": [
+    {
+      "id": "pol_readonly_allow",
+      "description": "Read-only tools are allowed for every agent, rate limited to 100 calls/hour.",
+      "appliesTo": {},
+      "actionType": "*",
+      "effect": "allow",
+      "enforcement": "enforced",
+      "limits": { "maxPerHour": 100 }
+    },
+    {
+      "id": "pol_payment_deny",
+      "description": "High-risk agents may not initiate payments. Hard deny until v2 adds amount-aware limits.",
+      "appliesTo": { "riskLevel": "high" },
+      "actionType": "payment.initiate",
+      "effect": "deny",
+      "enforcement": "enforced"
+    },
+    {
+      "id": "pol_repo_write_gate",
+      "description": "Any repository write by a medium-or-higher risk agent needs human sign-off.",
+      "appliesTo": { "riskLevel": "medium" },
+      "actionType": "repo.write",
+      "effect": "require_approval",
+      "enforcement": "enforced"
+    },
+    {
+      "id": "pol_email_watch",
+      "description": "Outbound email by APA is watched but NOT blocked. Observation only — v2 will enforce.",
+      "appliesTo": { "agentId": "agt_apa" },
+      "actionType": "email.send",
+      "effect": "deny",
+      "enforcement": "monitor_only"
+    }
+  ],
+  "roles": [
+    {
+      "id": "role_delivery_lead",
+      "name": "Delivery Lead",
+      "permissions": ["agent:register", "audit:read", "policy:read"]
+    },
+    {
+      "id": "role_platform",
+      "name": "Platform",
+      "permissions": [
+        "agent:register",
+        "agent:disable",
+        "approval:decide",
+        "audit:read",
+        "policy:read"
+      ]
+    },
+    {
+      "id": "role_security",
+      "name": "Security",
+      "permissions": ["agent:disable", "approval:decide", "audit:read", "policy:read"]
+    }
+  ],
+  "auditSeed": [
+    { "minutesAgo": 2740, "agentId": "agt_apa", "actionType": "erp.read", "target": "ledger/gl-4471", "decision": "allowed", "policyId": "pol_readonly_allow" },
+    { "minutesAgo": 2610, "agentId": "agt_scrum_team", "actionType": "jira.read", "target": "PROJ board", "decision": "allowed", "policyId": "pol_readonly_allow" },
+    { "minutesAgo": 2480, "agentId": "agt_scrum_team", "actionType": "jira.write", "target": "PROJ-1187", "decision": "allowed", "policyId": "pol_readonly_allow" },
+    { "minutesAgo": 2255, "agentId": "agt_legacy_mod", "actionType": "repo.read", "target": "core-banking/src", "decision": "allowed", "policyId": "pol_readonly_allow" },
+    { "minutesAgo": 2100, "agentId": "agt_apa", "actionType": "payment.initiate", "target": "vendor/AX-2231", "decision": "denied", "policyId": "pol_payment_deny" },
+    { "minutesAgo": 1980, "agentId": "agt_apa", "actionType": "email.send", "target": "treasury@example.com", "decision": "allowed", "policyId": "pol_email_watch", "wouldHaveBeen": "denied" },
+    { "minutesAgo": 1840, "agentId": "agt_legacy_mod", "actionType": "ci.trigger", "target": "pipeline/modernise-42", "decision": "allowed", "policyId": "pol_readonly_allow" },
+    { "minutesAgo": 1655, "agentId": "agt_scrum_team", "actionType": "confluence.read", "target": "Sprint 31 notes", "decision": "allowed", "policyId": "pol_readonly_allow" },
+    { "minutesAgo": 1500, "agentId": "agt_legacy_mod", "actionType": "repo.write", "target": "core-banking/pr-88", "decision": "pending_approval", "policyId": "pol_repo_write_gate" },
+    { "minutesAgo": 1320, "agentId": "agt_apa", "actionType": "erp.read", "target": "ledger/gl-4472", "decision": "allowed", "policyId": "pol_readonly_allow" },
+    { "minutesAgo": 1180, "agentId": "agt_scrum_team", "actionType": "jira.write", "target": "PROJ-1192", "decision": "allowed", "policyId": "pol_readonly_allow" },
+    { "minutesAgo": 990, "agentId": "agt_apa", "actionType": "payment.initiate", "target": "vendor/AX-2240", "decision": "denied", "policyId": "pol_payment_deny" },
+    { "minutesAgo": 870, "agentId": "agt_legacy_mod", "actionType": "repo.read", "target": "core-banking/tests", "decision": "allowed", "policyId": "pol_readonly_allow" },
+    { "minutesAgo": 720, "agentId": "agt_scrum_team", "actionType": "jira.read", "target": "PROJ board", "decision": "allowed", "policyId": "pol_readonly_allow" },
+    { "minutesAgo": 605, "agentId": "agt_apa", "actionType": "email.send", "target": "ops-desk@example.com", "decision": "allowed", "policyId": "pol_email_watch", "wouldHaveBeen": "denied" },
+    { "minutesAgo": 450, "agentId": "agt_legacy_mod", "actionType": "ci.trigger", "target": "pipeline/modernise-43", "decision": "allowed", "policyId": "pol_readonly_allow" },
+    { "minutesAgo": 300, "agentId": "agt_scrum_team", "actionType": "confluence.read", "target": "Definition of Done", "decision": "allowed", "policyId": "pol_readonly_allow" },
+    { "minutesAgo": 195, "agentId": "agt_apa", "actionType": "erp.read", "target": "ledger/gl-4480", "decision": "allowed", "policyId": "pol_readonly_allow" },
+    { "minutesAgo": 95, "agentId": "agt_scrum_team", "actionType": "jira.write", "target": "PROJ-1201", "decision": "allowed", "policyId": "pol_readonly_allow" },
+    { "minutesAgo": 25, "agentId": "agt_legacy_mod", "actionType": "repo.read", "target": "core-banking/src", "decision": "allowed", "policyId": "pol_readonly_allow" }
+  ]
+}
