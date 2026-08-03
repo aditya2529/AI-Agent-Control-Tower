@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DecisionBadge, Panel, Tile, relative } from "@/components/ui";
+import SimulateButton from "@/components/SimulateButton";
 import type { Alert, MonitorSnapshot } from "@/lib/domain/monitor";
 import type { AuditEntry } from "@/lib/domain/types";
 
@@ -47,8 +48,11 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-baseline justify-between">
-        <h1 className="text-lg font-semibold">Dashboard</h1>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <h1 className="text-lg font-semibold">Dashboard</h1>
+          <SimulateButton />
+        </div>
         <p className="text-[11px] text-neutral-500">
           polling every 5s · last updated {new Date(data.updatedAt).toLocaleTimeString()}
         </p>
